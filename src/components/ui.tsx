@@ -1,0 +1,101 @@
+import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
+
+/** ProX wordmark (text version until we have the logo file) */
+export function Wordmark({ dark = false, className = "" }: { dark?: boolean; className?: string }) {
+  return (
+    <span
+      className={`font-heading text-2xl leading-none ${dark ? "text-white" : "text-ink"} ${className}`}
+      aria-label="ProX"
+    >
+      PRO<span className={dark ? "text-highlight" : "text-accent"}>X</span>
+    </span>
+  );
+}
+
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-2xl border border-line bg-card p-4 ${className}`}>{children}</section>
+  );
+}
+
+/** Dark panel — the only place the cyan highlight colour is allowed */
+export function HeroPanel({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-2xl bg-hero p-5 text-white ${className}`}>{children}</section>
+  );
+}
+
+const buttonBase =
+  "inline-flex min-h-tap w-full items-center justify-center rounded-xl px-4 text-base font-semibold transition disabled:opacity-60";
+const buttonVariants = {
+  primary: "bg-accent text-white active:bg-accent-dark",
+  secondary: "border border-line bg-card text-ink active:bg-page",
+};
+
+export function Button({
+  variant = "primary",
+  className = "",
+  ...props
+}: ComponentProps<"button"> & { variant?: keyof typeof buttonVariants }) {
+  return <button className={`${buttonBase} ${buttonVariants[variant]} ${className}`} {...props} />;
+}
+
+export function ButtonLink({
+  variant = "primary",
+  className = "",
+  ...props
+}: ComponentProps<typeof Link> & { variant?: keyof typeof buttonVariants }) {
+  return <Link className={`${buttonBase} ${buttonVariants[variant]} ${className}`} {...props} />;
+}
+
+export function Field({
+  label,
+  hint,
+  ...input
+}: ComponentProps<"input"> & { label: string; hint?: string }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-sm font-medium text-ink">{label}</span>
+      <input
+        className="min-h-tap w-full rounded-xl border border-line bg-card px-3 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+        {...input}
+      />
+      {hint ? <span className="mt-1 block text-sm text-muted">{hint}</span> : null}
+    </label>
+  );
+}
+
+export function Notice({ tone, children }: { tone: "error" | "success" | "info"; children: ReactNode }) {
+  const tones = {
+    error: "border-danger/30 bg-danger/5 text-danger",
+    success: "border-success/30 bg-success/5 text-success",
+    info: "border-line bg-page text-muted",
+  };
+  return (
+    <p role={tone === "error" ? "alert" : "status"} className={`rounded-xl border px-3 py-2 text-sm ${tones[tone]}`}>
+      {children}
+    </p>
+  );
+}
+
+export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
+  return (
+    <header className="mb-4">
+      <h1 className="text-3xl text-ink">{children}</h1>
+      {sub ? <p className="mt-1 text-muted">{sub}</p> : null}
+    </header>
+  );
+}
+
+export function ComingSoon({ title, phase, children }: { title: string; phase?: number; children: ReactNode }) {
+  return (
+    <>
+      <PageTitle>{title}</PageTitle>
+      <HeroPanel>
+        <p className="text-sm font-semibold uppercase tracking-wide text-highlight">{phase ? `Coming in phase ${phase}` : "Coming later"}</p>
+        <p className="mt-2 text-white/85">{children}</p>
+      </HeroPanel>
+    </>
+  );
+}

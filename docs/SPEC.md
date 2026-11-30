@@ -1,0 +1,76 @@
+# ProX — Product Spec
+
+> This is the founder's original brief, saved word for word. Decisions made
+> since then are recorded under **Decisions log** at the bottom.
+
+---
+
+You're building ProX, a mobile-first web app for youth basketball families. I'm the founder, not a developer, so explain anything I need to do in plain, step-by-step language. I'm working from an iPad: no local terminal. I test through Netlify deploy links in Safari.
+
+## WHAT PROX IS
+A monthly subscription that gives parents a neutral expert advisor. Each family gets a development plan with homework, game stats tracking, ProX IQ video lessons, a monthly progress report (AI-drafted, approved by the advisor), and a spending guide that rates local clubs, camps, trainers and showcases as Worth it / Depends / Skip. Users: parents and athletes (ages 10–17). Coaches are NOT users. One advisor role (me) sees all families.
+
+## STACK
+- Next.js (App Router, TypeScript, Tailwind)
+- Supabase: auth (email), Postgres, storage, Row Level Security
+- Netlify hosting, auto-deploy from GitHub
+- Claude API for report drafts (server-side only, later phase)
+
+## DESIGN (from the ProX logo)
+- Page background #F3F5F8, cards #FFFFFF, borders #E3E8EF
+- Text #0D1117, secondary text #4B5563
+- Dark hero panels #0F141B, accent blue #1360E6, highlight cyan #3DB8FF (only on dark panels)
+- Headings: Saira, bold italic. Body: Inter.
+- Phone-first layout, bottom tab bar, 44px minimum tap targets
+
+## ROLES
+- parent: sees and edits only their own family's data
+- athlete: sees only their own data; can log homework and complete lessons; invited by their parent, can't sign up alone
+- advisor: sees and edits everything
+
+## DATA TABLES
+families, profiles (user, role, family), athletes (name, birth_year, position, height, school, grad_year, teams, trainers, goals, yearly_budget, past_injuries), plans (athlete, month, focus_areas, notes), assignments (plan, title, target, sessions_goal), homework_sessions (assignment, date, minutes, note, logged_by), games (athlete, date, opponent, result, pts, reb, ast, stl, tov, fgm, fga, tpm, tpa, ftm, fta), lessons (title, module, video_url, minutes, sort_order), lesson_completions (lesson, athlete, completed_at), checkins (athlete, month, answers jsonb, film_url), reports (athlete, month, content jsonb, status draft/approved, approved_at), guide_listings (name, type club/camp/trainer/showcase, cost, rating worth_it/depends/skip, take, region).
+Season averages and shooting percentages are always calculated from games, never stored.
+
+## BUILD PLAN (6 phases; we do ONE at a time)
+1. Foundation  2. Intake + profile  3. Plan + homework  4. Game stats  5. ProX IQ + spending guide  6. Check-ins + reports
+
+## DO PHASE 1 ONLY NOW:
+- Set up the Next.js project with the design tokens above
+- Write the full database schema as a Supabase migration file, with Row Level Security policies for all three roles
+- Email sign-in and sign-up for parents; parent can invite an athlete by email
+- A placeholder Home screen with the bottom tab bar (Home, Reports, IQ, Guide, College)
+- Netlify config so it deploys from GitHub
+- A .env.example listing every environment variable; never commit real keys
+- Save this whole brief as docs/SPEC.md, and create CLAUDE.md with the working rules: one phase at a time, ask before big decisions, explain my manual steps simply
+
+When you finish, give me a numbered checklist of exactly what I must do myself (create the Supabase project, run the migration, add env variables in Netlify, etc.) and how to test that Phase 1 works on my iPad.
+
+Ask me any questions before you start.
+
+---
+
+## Decisions log
+
+Founder decisions (asked before Phase 1):
+
+| Date | Decision |
+| --- | --- |
+| 2026-11-30 | **Only athletes 13+ get a login.** Under-13 athletes are parent-managed: the parent logs homework, games and lessons for them. Because we store birth *year* only, an athlete who turns 13 this year can be invited only after the parent ticks "already turned 13". Enforced in the database too. (Reason: US COPPA rules for under-13 accounts. Have a lawyer review before launch.) |
+| 2026-11-30 | **Families can have several athletes** (siblings). |
+| 2026-11-30 | **Supabase region: US West.** |
+| 2026-11-30 | Code lives in a GitHub repo the founder creates; Netlify deploys from it. |
+
+Technical choices made during Phase 1 (small, reversible):
+
+- **Who writes what** (fits "parent edits own family's data" while keeping the advisor's work protected):
+  - Plans, assignments, lessons and guide listings are written by the **advisor only**. Families can read their own plans and assignments; everyone signed in can read lessons and the guide.
+  - Games and check-ins: **parents** add and edit for their athletes; athletes can view.
+  - Homework: parents and athletes can log. Athletes can edit or delete only entries they logged.
+  - Lesson completions: parents and athletes can mark and unmark.
+  - Reports: families see **approved** reports only. Drafts are visible to the advisor alone.
+- Added an `athlete_invites` table and an `athletes.user_id` column, which link an athlete's login to their athlete record.
+- `profiles.email` is stored for display. Height is stored as `height_inches`, and `yearly_budget` as whole dollars. `teams` and `trainers` are flexible lists (JSON), to be shaped in Phase 2.
+- The advisor role is granted by hand with `supabase/snippets/make_me_advisor.sql`. Nobody can make themselves advisor from the app.
+- Next.js "Cache Components" is turned off. Every screen is personal, so pages render fresh each time.
+- Storage buckets (for film uploads) are deferred to Phase 6, where they're first needed.

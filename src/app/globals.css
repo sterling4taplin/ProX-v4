@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* ProX design tokens (from the logo). Use these names in classes,
+   e.g. bg-page, bg-card, border-line, text-ink, text-muted,
+   bg-hero, text-accent, text-highlight. */
+@theme {
+  --color-page: #f3f5f8;
+  --color-card: #ffffff;
+  --color-line: #e3e8ef;
+  --color-ink: #0d1117;
+  --color-muted: #4b5563;
+  --color-hero: #0f141b;
+  --color-accent: #1360e6;
+  --color-accent-dark: #0e4fc0;
+  /* cyan highlight: ONLY on dark hero panels */
+  --color-highlight: #3db8ff;
+  --color-danger: #b42318;
+  --color-success: #067647;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-saira), var(--font-inter), sans-serif;
+
+  --spacing-tap: 44px; /* minimum tap target */
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Headings: Saira bold italic */
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+
+/* iOS Safari zooms into inputs smaller than 16px — keep them at 16px */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
