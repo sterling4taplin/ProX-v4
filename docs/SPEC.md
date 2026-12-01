@@ -125,3 +125,10 @@ Athlete view tested (2026-12-01). The parent invited Maya as `sterling4taplin+ma
   - **Advisor homework overview** on Home, with athletes "Behind" pace listed first. "Behind" means sessions done is more than 25 points of the goal below the share of the month that has passed.
 - "This month" follows **US Pacific time** (`src/lib/months.ts`).
 - Families log a session's date (not in the future), minutes (1–600) and an optional note. Parents can delete any family session; athletes only their own. Deleting an assignment that has logged sessions asks the advisor to confirm first, because its sessions go with it.
+
+## Phase 3 status (2026-12-01)
+
+Live and founder-tested on iPad in all three roles. Migration `20261201040000_phase3_plans.sql` has been run.
+- **Advisor:** wrote Maya's December plan (2 focus areas, 3 assignments tagged Basketball, Soccer and General, a family note and a private note), saved a draft, published it, and edited it while published (changed a sport tag). The Home homework overview shows Maya "2/24 · On track" and the athletes without a plan as "No plan".
+- **Parent:** sees the plan without the private notes or an Edit button, logged a session, and the sport filter chips work.
+- **Athlete:** sees homework progress on Home and logged a session. She can delete her own session but not the parent's.
