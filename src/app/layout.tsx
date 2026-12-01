@@ -17,6 +17,8 @@ const saira = Saira({
 export const metadata: Metadata = {
   title: "ProX",
   description: "Your family's neutral basketball development advisor.",
+  // Name shown under the icon when added to an iPhone/iPad home screen
+  appleWebApp: { title: "ProX", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

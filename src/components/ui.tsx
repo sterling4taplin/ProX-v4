@@ -1,15 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import logo from "@/assets/prox-logo.png";
+import logoShort from "@/assets/prox-logo-short.png";
 import type { ComponentProps, ReactNode } from "react";
 
 /** The ProX logo. Made for dark backgrounds (it has a blue glow). */
 export function Wordmark({ size = "sm", className = "" }: { size?: "sm" | "lg"; className?: string }) {
-  const height = size === "lg" ? 76 : 42;
+  const height = size === "lg" ? 76 : 36;
   return (
     <Image
-      src={logo}
-      alt="ProX Performance"
+      src={size === "lg" ? logo : logoShort}
+      alt={size === "lg" ? "ProX Performance" : "ProX"}
       height={height}
       style={{ width: "auto", height }}
       priority
