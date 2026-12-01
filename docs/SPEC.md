@@ -151,3 +151,11 @@ App-store question (2026-12-01): ProX stays a web app (home-screen install) unti
 Live and founder-tested on iPad. Migration `20261201050000_phase4_games.sql` has been run.
 - **Parent:** logged a basketball game with the box score and extras. The averages showed exactly as expected (PPG 14.0, FG% 50.0%, 3P% 25.0%, FT% 50.0%, W 54–48). The parent also logged a soccer game.
 - **Athlete:** Maya sees the same stats and the sport chips, with no "Log a game" button.
+
+## Phase 5 decisions (founder, 2026-12-01)
+
+- **ProX IQ videos are YouTube or Vimeo links** (upload as "Unlisted"). Links are turned into privacy-friendly players (`src/lib/video.ts`, using youtube-nocookie). Other sites are rejected.
+- **Lessons are tagged with a sport, or "All sports".** Each athlete sees lessons for their own sports plus "All sports" first. The rest sit under "Lessons for other sports". Lessons are grouped by module and ordered by `sort_order`.
+- Parents and athletes can mark a lesson complete or not done. Parents choose which athlete when there are siblings.
+- **Spending guide:** listings are tagged with a sport (or "Multi-sport") and have an optional website. Families filter by **type** and **sport**, and **search** by name or region. A sport filter also shows multi-sport listings. Listings are sorted Worth it, then Depends, then Skip.
+- **"Ask about a program":** parents send the advisor a program name, link and question (`guide_requests`). Each family sees only its own requests and their status (Waiting, Added to guide, Not adding). The advisor has a Requests inbox, and "Add to guide" pre-fills the listing form, then marks the request added.

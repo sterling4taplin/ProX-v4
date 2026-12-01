@@ -106,10 +106,11 @@ export function TextAreaField({
   );
 }
 
-export function Tag({ tone, children }: { tone: "success" | "warning" | "muted"; children: ReactNode }) {
+export function Tag({ tone, children }: { tone: "success" | "warning" | "danger" | "muted"; children: ReactNode }) {
   const tones = {
     success: "bg-success/10 text-success",
     warning: "bg-[#B54708]/10 text-[#B54708]",
+    danger: "bg-danger/10 text-danger",
     muted: "bg-page text-muted",
   };
   return (
