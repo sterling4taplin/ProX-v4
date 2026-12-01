@@ -145,3 +145,9 @@ Live and founder-tested on iPad in all three roles. Migration `20261201040000_ph
 - Technical: `games` gained `sport_id`, `team_id`, `team_score`, `opp_score`, `minutes_played`, `started`, `note` and `updated_at`; `result` now also allows `T`. A trigger stops a game being tagged with another athlete's sport or team.
 
 App-store question (2026-12-01): ProX stays a web app (home-screen install) until Phase 6. Wrapping it as an App Store app later reuses this code. Check Apple's in-app payment rules for the subscription before doing that.
+
+## Phase 4 status (2026-12-01)
+
+Live and founder-tested on iPad. Migration `20261201050000_phase4_games.sql` has been run.
+- **Parent:** logged a basketball game with the box score and extras. The averages showed exactly as expected (PPG 14.0, FG% 50.0%, 3P% 25.0%, FT% 50.0%, W 54–48). The parent also logged a soccer game.
+- **Athlete:** Maya sees the same stats and the sport chips, with no "Log a game" button.
