@@ -77,3 +77,14 @@ Technical choices made during Phase 1 (small, reversible):
 - The app works with Supabase's **standard email templates**: on the free plan they can't be edited without custom SMTP. Sign-up and reset links come back with a code that `/auth/confirm` handles. Athlete invite links land on `/auth/accept-invite`, which signs the athlete in from the browser. Standard sign-up and reset links work best when opened in the same browser that requested them. The custom templates in `supabase/email-templates.md` are optional for later. They need custom SMTP, which is required before launch anyway, because Supabase's built-in email only sends to team members, a few per hour.
 - Newer Supabase projects don't automatically give the app permission to reach tables. Migration `20261201000000_grant_app_access.sql` grants it explicitly and re-applies the column protections. Row Level Security still decides which rows each person sees.
 - If someone is signed in but their profile can't load, the app shows `/account-problem` instead of bouncing between pages.
+
+## Phase 1 status (2026-12-01)
+
+Live at https://prox-v4.netlify.app (Netlify project `prox-v4`, Supabase project `prox`, US West).
+
+Done and tested by the founder on iPad: parent sign-up, email confirmation, sign-in and sign-out, Home with role label and tab bar, placeholder tabs, adding athletes (the under-13 rule shows correctly). Both migrations have been run.
+
+Still to do:
+- **Athlete invite test.** Needs a second email on the Supabase team (built-in email only delivers to team members) and the Netlify project made public. Open the invite on a different device.
+- **Make the advisor account** with `supabase/snippets/make_me_advisor.sql`. Use a different email from the test parent.
+- **Before launch:** set up custom SMTP, then the ProX email templates (`supabase/email-templates.md`). Make the Netlify project public. Rotate the Supabase secret key (part of it appeared in a photo). Have a lawyer review the COPPA position.
