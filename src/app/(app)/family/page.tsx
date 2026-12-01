@@ -11,7 +11,7 @@ export default async function FamilyPage() {
   if (profile.role !== "parent") redirect("/home");
 
   const supabase = await createClient();
-  const [{ data: athletes }, { data: logins }] = await Promise.all([
+  const [{ data: athletes }, { data: logins }, { data: sports }] = await Promise.all([
     supabase
       .from("athletes")
       .select(ATHLETE_COLUMNS)
@@ -19,7 +19,9 @@ export default async function FamilyPage() {
       .order("created_at"),
     // athlete profiles in this family (to show which email each login uses)
     supabase.from("profiles").select("id, email").eq("role", "athlete"),
+    supabase.from("athlete_sports").select("athlete_id, is_primary, position"),
   ]);
+  const sportsFor = (id: string) => (sports ?? []).filter((s) => s.athlete_id === id);
   const emailFor = new Map((logins ?? []).map((p) => [p.id, p.email]));
 
   return (
@@ -36,7 +38,7 @@ export default async function FamilyPage() {
               <span className="text-sm text-muted">Born {a.birth_year}</span>
             </div>
             <div className="mt-2 flex items-center gap-2">
-              {isProfileComplete(a) ? <Tag tone="success">Profile complete</Tag> : <Tag tone="warning">Profile incomplete</Tag>}
+              {isProfileComplete(a, sportsFor(a.id)) ? <Tag tone="success">Profile complete</Tag> : <Tag tone="warning">Profile incomplete</Tag>}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {next ? (

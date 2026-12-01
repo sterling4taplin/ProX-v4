@@ -87,6 +87,13 @@ Phase 2 decisions (founder, 2026-12-01):
 - **Profile complete** means screens 1–3 are filled in: position, height, grad year, school and goals. Teams and trainers are optional.
 - Technical: the old `athletes.teams`, `trainers` and `yearly_budget` columns were replaced by the tables above, and `athletes.intake_step` (0–4) tracks intake progress. Also fixed: `homework_sessions.logged_by` can now be cleared, so deleting a login no longer fails.
 
+Multi-sport decisions (founder, 2026-12-01):
+
+- **The profile is multi-sport now; the rest of the app stays basketball-first** until those phases are built. Game stats (Phase 4), ProX IQ lessons and the spending guide will be made multi-sport when we build them.
+- **Sports:** Basketball (PG, SG, SF, PF, C); Soccer (goalkeeper, defender, midfielder, forward); Baseball/Softball (pitcher, catcher, infield, outfield); Football (QB, RB, WR, TE, OL, DL, LB, DB, K/P); Volleyball (setter, outside hitter, opposite, middle blocker, libero/DS); and **Other sport**, where the sport name and position are typed in so no family gets blocked.
+- An athlete can play **several sports**, each with one position. The parent marks one as **primary**, and the app leads with it. Teams are tagged with a sport, and trainers with a sport or "All sports".
+- Technical: there is a new `athlete_sports` table with one primary per athlete and no duplicate sports. `athletes.position` was removed after its value was copied over as Basketball (primary). Teams and trainers have `sport_id`, and a trigger stops them being tagged with another athlete's sport. "Profile complete" now means a primary sport with a position, plus height, grad year, school and goals.
+
 ## Phase 1 status (2026-12-01)
 
 Live at https://prox-v4.netlify.app (Netlify project `prox-v4`, Supabase project `prox`, US West).

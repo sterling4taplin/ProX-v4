@@ -1,10 +1,11 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { ATHLETE_COLUMNS, type AthleteRow } from "@/lib/athletes";
+import { ATHLETE_COLUMNS, SPORT_COLUMNS, sortSports, type AthleteRow, type AthleteSport } from "@/lib/athletes";
 import type { Role } from "@/lib/auth";
 
 export type Team = {
   id: string;
+  sport_id: string | null;
   name: string;
   type: string;
   season_cost: number | null;
@@ -12,6 +13,7 @@ export type Team = {
 };
 export type Trainer = {
   id: string;
+  sport_id: string | null;
   name: string;
   sessions_per_month: number | null;
   cost_per_session: number | null;
@@ -19,6 +21,8 @@ export type Trainer = {
 
 export type AthleteProfile = {
   athlete: AthleteRow;
+  /** primary sport first */
+  sports: AthleteSport[];
   teams: Team[];
   trainers: Trainer[];
   /** null for athletes: money is never fetched (and the database blocks it anyway) */
@@ -38,11 +42,12 @@ export async function loadAthleteProfile(athleteId: string, role: Role): Promise
     .maybeSingle();
   if (!athlete) return null;
 
-  const [{ data: teams }, { data: trainers }] = await Promise.all([
-    supabase.from("athlete_teams").select("id, name, type").eq("athlete_id", athleteId).order("sort_order"),
+  const [{ data: sports }, { data: teams }, { data: trainers }] = await Promise.all([
+    supabase.from("athlete_sports").select(SPORT_COLUMNS).eq("athlete_id", athleteId).order("sort_order"),
+    supabase.from("athlete_teams").select("id, sport_id, name, type").eq("athlete_id", athleteId).order("sort_order"),
     supabase
       .from("athlete_trainers")
-      .select("id, name, sessions_per_month")
+      .select("id, sport_id, name, sessions_per_month")
       .eq("athlete_id", athleteId)
       .order("sort_order"),
   ]);
@@ -71,6 +76,7 @@ export async function loadAthleteProfile(athleteId: string, role: Role): Promise
 
   return {
     athlete: athlete as AthleteRow,
+    sports: sortSports((sports ?? []) as AthleteSport[]),
     teams: (teams ?? []).map((t) => {
       const c = teamCosts.find((x) => x.team_id === t.id);
       return { ...t, season_cost: c?.season_cost ?? null, extra_costs: c?.extra_costs ?? null };

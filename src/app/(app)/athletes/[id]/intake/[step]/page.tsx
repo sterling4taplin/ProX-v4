@@ -22,7 +22,7 @@ export default async function IntakeStepPage({
 
   const data = await loadAthleteProfile(id, profile.role);
   if (!data) notFound();
-  const { athlete, teams, trainers, money } = data;
+  const { athlete, sports, teams, trainers, money } = data;
   const fromProfile = from === "profile";
 
   return (
@@ -62,9 +62,9 @@ export default async function IntakeStepPage({
       </div>
 
       <section className="rounded-2xl border border-line bg-card p-4">
-        {step === 1 ? <BasicsForm athlete={athlete} fromProfile={fromProfile} /> : null}
-        {step === 2 ? <SchoolTeamsForm athlete={athlete} teams={teams} fromProfile={fromProfile} /> : null}
-        {step === 3 ? <TrainersGoalsForm athlete={athlete} trainers={trainers} fromProfile={fromProfile} /> : null}
+        {step === 1 ? <BasicsForm athlete={athlete} sports={sports} fromProfile={fromProfile} /> : null}
+        {step === 2 ? <SchoolTeamsForm athlete={athlete} sports={sports} teams={teams} fromProfile={fromProfile} /> : null}
+        {step === 3 ? <TrainersGoalsForm athlete={athlete} sports={sports} trainers={trainers} fromProfile={fromProfile} /> : null}
         {step === 4 ? (
           <BudgetHealthForm athlete={athlete} budget={money?.yearly_budget ?? null} fromProfile={fromProfile} />
         ) : null}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { firstName, requireProfile, type Profile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ButtonLink, Card, HeroPanel, Tag } from "@/components/ui";
-import { ATHLETE_COLUMNS, isProfileComplete, type AthleteRow } from "@/lib/athletes";
+import { ATHLETE_COLUMNS, isProfileComplete, sportName, type AthleteRow } from "@/lib/athletes";
 
 const ROLE_LABEL = { parent: "Parent", athlete: "Athlete", advisor: "Advisor" } as const;
 
@@ -39,12 +39,12 @@ export default async function HomePage() {
 
 async function ParentHome({ profile }: { profile: Profile }) {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("athletes")
-    .select(ATHLETE_COLUMNS)
-    .eq("family_id", profile.family_id!)
-    .order("created_at");
+  const [{ data }, { data: sports }] = await Promise.all([
+    supabase.from("athletes").select(ATHLETE_COLUMNS).eq("family_id", profile.family_id!).order("created_at"),
+    supabase.from("athlete_sports").select("athlete_id, is_primary, position"),
+  ]);
   const athletes = (data ?? []) as AthleteRow[];
+  const sportsFor = (id: string) => (sports ?? []).filter((s) => s.athlete_id === id);
 
   return (
     <Card>
@@ -55,7 +55,7 @@ async function ParentHome({ profile }: { profile: Profile }) {
             <li key={a.id}>
               <Link href={`/athletes/${a.id}`} className="flex min-h-tap items-center justify-between gap-2 py-2">
                 <span className="font-medium">{a.name}</span>
-                {isProfileComplete(a) ? (
+                {isProfileComplete(a, sportsFor(a.id)) ? (
                   <Tag tone="success">Profile complete</Tag>
                 ) : (
                   <Tag tone="warning">Finish profile</Tag>
@@ -98,12 +98,14 @@ async function AthleteHome({ profile }: { profile: Profile }) {
 
 async function AdvisorHome() {
   const supabase = await createClient();
-  const [{ data: families }, { data: parents }, { data: athleteData }, { data: budgets }] = await Promise.all([
+  const [{ data: families }, { data: parents }, { data: athleteData }, { data: budgets }, { data: sports }] = await Promise.all([
     supabase.from("families").select("id, name, created_at").order("created_at", { ascending: false }),
     supabase.from("profiles").select("family_id, full_name, email").eq("role", "parent"),
     supabase.from("athletes").select(ATHLETE_COLUMNS).order("created_at"),
     supabase.from("athlete_budgets").select("athlete_id, yearly_budget"),
+    supabase.from("athlete_sports").select("athlete_id, sport, other_sport, position, is_primary"),
   ]);
+  const sportsFor = (id: string) => (sports ?? []).filter((s) => s.athlete_id === id);
   const athletes = (athleteData ?? []) as AthleteRow[];
   const hasBudget = new Set((budgets ?? []).filter((b) => b.yearly_budget !== null).map((b) => b.athlete_id));
   const familyList = families ?? [];
@@ -141,9 +143,15 @@ async function AdvisorHome() {
                 {kids.map((a) => (
                   <li key={a.id}>
                     <Link href={`/athletes/${a.id}`} className="flex min-h-tap flex-wrap items-center justify-between gap-2 py-2">
-                      <span className="font-medium">{a.name}</span>
+                      <span>
+                        <span className="font-medium">{a.name}</span>
+                        {(() => {
+                          const p = sportsFor(a.id).find((s) => s.is_primary);
+                          return p ? <span className="ml-2 text-sm text-muted">{sportName(p)}</span> : null;
+                        })()}
+                      </span>
                       <span className="flex flex-wrap gap-1.5">
-                        {isProfileComplete(a) ? (
+                        {isProfileComplete(a, sportsFor(a.id)) ? (
                           <Tag tone="success">Complete</Tag>
                         ) : (
                           <Tag tone="warning">Incomplete</Tag>

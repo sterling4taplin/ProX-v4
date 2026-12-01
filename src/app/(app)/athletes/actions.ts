@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { POSITIONS, TEAM_TYPES, parseMoney } from "@/lib/athletes";
+import { SPORTS, TEAM_TYPES, parseMoney, sportName } from "@/lib/athletes";
 import type { FormState } from "@/app/(auth)/actions";
 
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
@@ -33,38 +33,103 @@ function finish(athleteId: string, step: number, fromProfile: boolean): never {
   redirect(`/athletes/${athleteId}/intake/${step + 1}`);
 }
 
-// ---------- Screen 1: position, height, grad year ----------
+// ---------- Screen 1: sports + positions, height, grad year ----------
+type SportInput = { id?: string; sport: string; other_sport: string; position: string; is_primary: boolean };
+
 export async function saveBasics(_prev: FormState, fd: FormData): Promise<FormState> {
   const athleteId = text(fd, "athlete_id");
   const ctx = await requireParentFor(athleteId);
   if (!ctx) return { error: "Only a parent in this family can edit this profile." };
 
-  const position = text(fd, "position");
+  let sports: SportInput[];
+  try {
+    sports = JSON.parse(String(fd.get("sports") ?? "[]"));
+  } catch {
+    return { error: GENERIC };
+  }
+  if (sports.length === 0) return { error: "Add at least one sport." };
+
+  const seen = new Set<string>();
+  const cleaned = [];
+  for (const [i, s] of sports.entries()) {
+    const def = SPORTS.find((x) => x.value === s.sport);
+    if (!def) return { error: "Choose a sport for each row." };
+    const other = s.sport === "other" ? String(s.other_sport ?? "").trim() : null;
+    if (s.sport === "other" && !other) return { error: "Type the name of the other sport." };
+    const position = String(s.position ?? "").trim();
+    const label = sportName({ sport: s.sport, other_sport: other });
+    if (!position) return { error: `Choose a position for ${label}.` };
+    if (def.positions.length && !def.positions.some((p) => p.value === position)) {
+      return { error: `Choose a position for ${label}.` };
+    }
+    const dupKey = `${s.sport}|${(other ?? "").toLowerCase()}`;
+    if (seen.has(dupKey)) return { error: `${label} is listed twice.` };
+    seen.add(dupKey);
+    cleaned.push({ id: s.id || null, sport: s.sport, other_sport: other, position, is_primary: Boolean(s.is_primary), sort_order: i });
+  }
+  // Exactly one primary: the one chosen, or else the first.
+  const primaryIndex = Math.max(0, cleaned.findIndex((s) => s.is_primary));
+  cleaned.forEach((s, i) => (s.is_primary = i === primaryIndex));
+
   const feet = Number(fd.get("height_feet"));
   const inches = Number(fd.get("height_inches"));
   const gradYear = Number(fd.get("grad_year"));
-
-  if (!POSITIONS.some((p) => p.value === position)) return { error: "Choose a position." };
   if (!Number.isInteger(feet) || feet < 3 || feet > 7 || !Number.isInteger(inches) || inches < 0 || inches > 11) {
     return { error: "Choose a height." };
   }
   if (!Number.isInteger(gradYear)) return { error: "Choose a graduation year." };
 
-  const { error } = await ctx.supabase
+  const { supabase } = ctx;
+  const { error } = await supabase
     .from("athletes")
     .update({
-      position,
       height_inches: feet * 12 + inches,
       grad_year: gradYear,
       intake_step: Math.max(ctx.athlete.intake_step, 1),
     })
     .eq("id", athleteId);
   if (error) return { error: GENERIC };
+
+  // Update the sports list in place, so team/trainer sport tags stay linked.
+  const { data: existing } = await supabase.from("athlete_sports").select("id").eq("athlete_id", athleteId);
+  const keepIds = cleaned.map((s) => s.id).filter(Boolean) as string[];
+  const removeIds = (existing ?? []).map((r) => r.id).filter((id) => !keepIds.includes(id));
+  if (removeIds.length) {
+    const { error: delError } = await supabase.from("athlete_sports").delete().in("id", removeIds);
+    if (delError) return { error: GENERIC };
+  }
+  // Clear "primary" first so the one-primary rule is never broken mid-save.
+  await supabase.from("athlete_sports").update({ is_primary: false }).eq("athlete_id", athleteId);
+
+  for (const s of cleaned) {
+    const row = {
+      sport: s.sport,
+      other_sport: s.other_sport,
+      position: s.position,
+      is_primary: s.is_primary,
+      sort_order: s.sort_order,
+    };
+    const { error: sportError } =
+      s.id && keepIds.includes(s.id) && (existing ?? []).some((r) => r.id === s.id)
+        ? await supabase.from("athlete_sports").update(row).eq("id", s.id)
+        : await supabase.from("athlete_sports").insert({ ...row, athlete_id: athleteId });
+    if (sportError) {
+      return {
+        error: sportError.code === "23505" ? "Each sport can only be listed once." : GENERIC,
+      };
+    }
+  }
   finish(athleteId, 1, fd.get("from") === "profile");
 }
 
+/** The ids of this athlete's sports, for checking team/trainer tags. */
+async function sportIdsFor(supabase: Awaited<ReturnType<typeof createClient>>, athleteId: string) {
+  const { data } = await supabase.from("athlete_sports").select("id").eq("athlete_id", athleteId);
+  return new Set((data ?? []).map((r) => r.id));
+}
+
 // ---------- Screen 2: school + teams ----------
-type TeamInput = { name: string; type: string; season_cost: string; extra_costs: string };
+type TeamInput = { name: string; type: string; sport_id: string; season_cost: string; extra_costs: string };
 
 export async function saveSchoolTeams(_prev: FormState, fd: FormData): Promise<FormState> {
   const athleteId = text(fd, "athlete_id");
@@ -80,6 +145,7 @@ export async function saveSchoolTeams(_prev: FormState, fd: FormData): Promise<F
   } catch {
     return { error: GENERIC };
   }
+  const validSports = await sportIdsFor(ctx.supabase, athleteId);
   const cleaned = [];
   for (const [i, t] of teams.entries()) {
     const name = String(t.name ?? "").trim();
@@ -90,7 +156,8 @@ export async function saveSchoolTeams(_prev: FormState, fd: FormData): Promise<F
     if (Number.isNaN(season) || Number.isNaN(extra)) {
       return { error: `Costs for ${name} should be whole dollar amounts, like 1200.` };
     }
-    cleaned.push({ name, type: t.type, sort_order: i, season, extra });
+    const sportId = t.sport_id && validSports.has(t.sport_id) ? t.sport_id : null;
+    cleaned.push({ name, type: t.type, sport_id: sportId, sort_order: i, season, extra });
   }
 
   const { supabase } = ctx;
@@ -107,7 +174,15 @@ export async function saveSchoolTeams(_prev: FormState, fd: FormData): Promise<F
   if (cleaned.length) {
     const { data: inserted, error } = await supabase
       .from("athlete_teams")
-      .insert(cleaned.map((t) => ({ athlete_id: athleteId, name: t.name, type: t.type, sort_order: t.sort_order })))
+      .insert(
+        cleaned.map((t) => ({
+          athlete_id: athleteId,
+          sport_id: t.sport_id,
+          name: t.name,
+          type: t.type,
+          sort_order: t.sort_order,
+        })),
+      )
       .select("id, sort_order");
     if (error || !inserted) return { error: GENERIC };
 
@@ -127,7 +202,7 @@ export async function saveSchoolTeams(_prev: FormState, fd: FormData): Promise<F
 }
 
 // ---------- Screen 3: trainers + goals ----------
-type TrainerInput = { name: string; sessions_per_month: string; cost_per_session: string };
+type TrainerInput = { name: string; sport_id: string; sessions_per_month: string; cost_per_session: string };
 
 export async function saveTrainersGoals(_prev: FormState, fd: FormData): Promise<FormState> {
   const athleteId = text(fd, "athlete_id");
@@ -143,6 +218,7 @@ export async function saveTrainersGoals(_prev: FormState, fd: FormData): Promise
   } catch {
     return { error: GENERIC };
   }
+  const validSports = await sportIdsFor(ctx.supabase, athleteId);
   const cleaned = [];
   for (const [i, t] of trainers.entries()) {
     const name = String(t.name ?? "").trim();
@@ -154,7 +230,8 @@ export async function saveTrainersGoals(_prev: FormState, fd: FormData): Promise
     }
     const cost = parseMoney(t.cost_per_session);
     if (Number.isNaN(cost)) return { error: `Cost per session for ${name} should be a whole dollar amount, like 75.` };
-    cleaned.push({ name, sessions, cost, sort_order: i });
+    const sportId = t.sport_id && validSports.has(t.sport_id) ? t.sport_id : null; // null = all sports
+    cleaned.push({ name, sport_id: sportId, sessions, cost, sort_order: i });
   }
 
   const { supabase } = ctx;
@@ -173,6 +250,7 @@ export async function saveTrainersGoals(_prev: FormState, fd: FormData): Promise
       .insert(
         cleaned.map((t) => ({
           athlete_id: athleteId,
+          sport_id: t.sport_id,
           name: t.name,
           sessions_per_month: t.sessions,
           sort_order: t.sort_order,

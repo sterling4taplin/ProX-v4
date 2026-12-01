@@ -8,7 +8,8 @@ import {
   formatMoney,
   isProfileComplete,
   nextIntakeStep,
-  positionLabel,
+  sportName,
+  sportPositionLabel,
   teamTypeLabel,
 } from "@/lib/athletes";
 import { ButtonLink, Card, HeroPanel, Notice, Tag } from "@/components/ui";
@@ -26,10 +27,15 @@ export default async function AthleteProfilePage({
   const data = await loadAthleteProfile(id, profile.role);
   if (!data) notFound();
 
-  const { athlete, teams, trainers, money } = data;
+  const { athlete, sports, teams, trainers, money } = data;
   const isParent = profile.role === "parent";
   const isSelf = profile.role === "athlete" && athlete.user_id === profile.id;
-  const complete = isProfileComplete(athlete);
+  const complete = isProfileComplete(athlete, sports);
+  const primary = sports.find((s) => s.is_primary);
+  const sportLabelFor = (sportId: string | null) => {
+    const s = sports.find((x) => x.id === sportId);
+    return s ? sportName(s) : null;
+  };
   const next = nextIntakeStep(athlete.intake_step);
   const edit = (step: number) => (isParent ? `/athletes/${id}/intake/${step}?from=profile` : null);
 
@@ -50,7 +56,11 @@ export default async function AthleteProfilePage({
         </p>
         <h1 className="mt-1 text-3xl text-white">{athlete.name}</h1>
         <p className="mt-2 text-white/80">
-          {[positionLabel(athlete.position), formatHeight(athlete.height_inches), athlete.grad_year ? `Class of ${athlete.grad_year}` : null]
+          {[
+            primary ? [sportName(primary), sportPositionLabel(primary)].filter(Boolean).join(" · ") : null,
+            formatHeight(athlete.height_inches),
+            athlete.grad_year ? `Class of ${athlete.grad_year}` : null,
+          ]
             .filter(Boolean)
             .join(" · ") || `Born ${athlete.birth_year}`}
         </p>
@@ -77,8 +87,20 @@ export default async function AthleteProfilePage({
         </Card>
       ) : null}
 
-      <Section title="Basics" editHref={edit(1)}>
-        <Row label="Position" value={positionLabel(athlete.position)} />
+      <Section title="Sports & basics" editHref={edit(1)}>
+        {sports.length === 0 ? (
+          <p className="py-2 text-muted">No sports added yet.</p>
+        ) : (
+          sports.map((s) => (
+            <div key={s.id} className="flex items-baseline justify-between gap-2 border-t border-line py-2 first:border-t-0">
+              <span className="font-medium">
+                {sportName(s)}
+                {s.is_primary ? <span className="ml-2 align-middle"><Tag tone="muted">Primary</Tag></span> : null}
+              </span>
+              <span className="text-right text-muted">{sportPositionLabel(s) ?? "—"}</span>
+            </div>
+          ))
+        )}
         <Row label="Height" value={formatHeight(athlete.height_inches)} />
         <Row label="Graduation year" value={athlete.grad_year?.toString() ?? null} />
         <Row label="Born" value={athlete.birth_year.toString()} />
@@ -93,7 +115,9 @@ export default async function AthleteProfilePage({
             <div key={t.id} className="border-t border-line py-2 first:border-t-0">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-medium">{t.name}</span>
-                <span className="text-sm text-muted">{teamTypeLabel(t.type)}</span>
+                <span className="text-sm text-muted">
+                  {[sports.length > 1 ? sportLabelFor(t.sport_id) : null, teamTypeLabel(t.type)].filter(Boolean).join(" · ")}
+                </span>
               </div>
               {money ? (
                 <p className="text-sm text-muted">
@@ -114,7 +138,12 @@ export default async function AthleteProfilePage({
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-medium">{t.name}</span>
                 <span className="text-sm text-muted">
-                  {t.sessions_per_month !== null ? `${t.sessions_per_month}× / month` : ""}
+                  {[
+                    sports.length > 1 ? (sportLabelFor(t.sport_id) ?? "All sports") : null,
+                    t.sessions_per_month !== null ? `${t.sessions_per_month}× / month` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
               </div>
               {money ? <p className="text-sm text-muted">Per session: {formatMoney(t.cost_per_session) ?? "—"}</p> : null}
