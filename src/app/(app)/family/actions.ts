@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -28,14 +29,17 @@ export async function addAthlete(_prev: FormState, fd: FormData): Promise<FormSt
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: created, error } = await supabase
     .from("athletes")
-    .insert({ family_id: parent.family_id, name, birth_year: birthYear });
-  if (error) return { error: "We couldn't add that athlete. Please try again." };
+    .insert({ family_id: parent.family_id, name, birth_year: birthYear })
+    .select("id")
+    .single();
+  if (error || !created) return { error: "We couldn't add that athlete. Please try again." };
 
   revalidatePath("/family");
   revalidatePath("/home");
-  return { success: `${name} was added.` };
+  // Go straight into the 4-step profile intake.
+  redirect(`/athletes/${created.id}/intake/1`);
 }
 
 export async function inviteAthlete(_prev: FormState, fd: FormData): Promise<FormState> {

@@ -78,6 +78,15 @@ Technical choices made during Phase 1 (small, reversible):
 - Newer Supabase projects don't automatically give the app permission to reach tables. Migration `20261201000000_grant_app_access.sql` grants it explicitly and re-applies the column protections. Row Level Security still decides which rows each person sees.
 - If someone is signed in but their profile can't load, the app shows `/account-problem` instead of bouncing between pages.
 
+Phase 2 decisions (founder, 2026-12-01):
+
+- **Guided intake, then an editable profile.** There are 4 screens, each saved on its own: (1) position, height, grad year; (2) school and teams; (3) trainers and goals; (4) budget and injuries, with "Skip for now". The profile page has an Edit link per section.
+- **Teams** have a name, a type (school, club/AAU, rec, other), an optional season cost, and optional extra costs (tournaments, travel, gear). **Trainers** have a name, sessions per month, and an optional cost per session.
+- **Athletes can edit only their Goals.** Everything else is parent-only. **Budget and all costs are hidden from athletes entirely**, enforced by the database: money lives in the parent-only tables `team_costs`, `trainer_costs` and `athlete_budgets`. Athletes can see team and trainer names, and past injuries.
+- The **advisor** gets a family list with read-only profiles. Each athlete is tagged Complete or Incomplete, with a "No budget yet" note when the budget was skipped.
+- **Profile complete** means screens 1–3 are filled in: position, height, grad year, school and goals. Teams and trainers are optional.
+- Technical: the old `athletes.teams`, `trainers` and `yearly_budget` columns were replaced by the tables above, and `athletes.intake_step` (0–4) tracks intake progress. Also fixed: `homework_sessions.logged_by` can now be cleared, so deleting a login no longer fails.
+
 ## Phase 1 status (2026-12-01)
 
 Live at https://prox-v4.netlify.app (Netlify project `prox-v4`, Supabase project `prox`, US West).

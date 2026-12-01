@@ -66,6 +66,53 @@ export function Field({
   );
 }
 
+const controlClass =
+  "min-h-tap w-full rounded-xl border border-line bg-card px-3 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
+
+export function SelectField({
+  label,
+  hint,
+  children,
+  ...select
+}: ComponentProps<"select"> & { label: string; hint?: string }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-sm font-medium text-ink">{label}</span>
+      <select className={controlClass} {...select}>
+        {children}
+      </select>
+      {hint ? <span className="mt-1 block text-sm text-muted">{hint}</span> : null}
+    </label>
+  );
+}
+
+export function TextAreaField({
+  label,
+  hint,
+  ...area
+}: ComponentProps<"textarea"> & { label: string; hint?: string }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-sm font-medium text-ink">{label}</span>
+      <textarea className={`${controlClass} min-h-28 py-2`} {...area} />
+      {hint ? <span className="mt-1 block text-sm text-muted">{hint}</span> : null}
+    </label>
+  );
+}
+
+export function Tag({ tone, children }: { tone: "success" | "warning" | "muted"; children: ReactNode }) {
+  const tones = {
+    success: "bg-success/10 text-success",
+    warning: "bg-[#B54708]/10 text-[#B54708]",
+    muted: "bg-page text-muted",
+  };
+  return (
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${tones[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
 export function Notice({ tone, children }: { tone: "error" | "success" | "info"; children: ReactNode }) {
   const tones = {
     error: "border-danger/30 bg-danger/5 text-danger",
