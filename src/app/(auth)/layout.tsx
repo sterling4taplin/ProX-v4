@@ -5,7 +5,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-dvh flex-col">
       <div className="bg-hero px-5 pb-10 pt-[calc(env(safe-area-inset-top)+2.5rem)] text-white">
         <div className="mx-auto max-w-md">
-          <Wordmark dark className="text-4xl" />
+          <Wordmark size="lg" />
           <p className="mt-3 text-white/80">
             Your family&apos;s <span className="text-highlight">neutral</span> basketball advisor.
           </p>

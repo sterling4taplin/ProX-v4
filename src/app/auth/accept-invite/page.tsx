@@ -37,7 +37,7 @@ export default function AcceptInvitePage() {
     <div className="flex min-h-dvh flex-col">
       <div className="bg-hero px-5 pb-10 pt-[calc(env(safe-area-inset-top)+2.5rem)] text-white">
         <div className="mx-auto max-w-md">
-          <Wordmark dark className="text-4xl" />
+          <Wordmark size="lg" />
         </div>
       </div>
       <main className="mx-auto -mt-5 w-full max-w-md flex-1 px-4 pb-10">

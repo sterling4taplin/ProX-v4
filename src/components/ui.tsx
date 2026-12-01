@@ -1,15 +1,20 @@
+import Image from "next/image";
 import Link from "next/link";
+import logo from "@/assets/prox-logo.png";
 import type { ComponentProps, ReactNode } from "react";
 
-/** ProX wordmark (text version until we have the logo file) */
-export function Wordmark({ dark = false, className = "" }: { dark?: boolean; className?: string }) {
+/** The ProX logo. Made for dark backgrounds (it has a blue glow). */
+export function Wordmark({ size = "sm", className = "" }: { size?: "sm" | "lg"; className?: string }) {
+  const height = size === "lg" ? 76 : 42;
   return (
-    <span
-      className={`font-heading text-2xl leading-none ${dark ? "text-white" : "text-ink"} ${className}`}
-      aria-label="ProX"
-    >
-      PRO<span className={dark ? "text-highlight" : "text-accent"}>X</span>
-    </span>
+    <Image
+      src={logo}
+      alt="ProX Performance"
+      height={height}
+      style={{ width: "auto", height }}
+      priority
+      className={className}
+    />
   );
 }
 

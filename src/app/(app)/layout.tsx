@@ -10,21 +10,21 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="min-h-dvh">
       <header
-        className="sticky top-0 z-10 border-b border-line bg-card/95 backdrop-blur"
+        className="sticky top-0 z-10 bg-hero"
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
-        <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
+        <div className="mx-auto flex h-16 max-w-xl items-center justify-between px-4">
           <Link href="/home" className="flex min-h-tap items-center">
             <Wordmark />
           </Link>
           <div className="flex items-center gap-1">
             {profile.role === "parent" ? (
-              <Link href="/family" className="flex min-h-tap items-center px-3 text-sm font-medium text-accent">
+              <Link href="/family" className="flex min-h-tap items-center px-3 text-sm font-medium text-highlight">
                 Family
               </Link>
             ) : null}
             <form action={signOut}>
-              <button type="submit" className="min-h-tap px-3 text-sm font-medium text-muted">
+              <button type="submit" className="min-h-tap px-3 text-sm font-medium text-white/75">
                 Sign out
               </button>
             </form>
