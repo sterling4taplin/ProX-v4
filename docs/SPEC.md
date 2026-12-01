@@ -159,3 +159,7 @@ Live and founder-tested on iPad. Migration `20261201050000_phase4_games.sql` has
 - Parents and athletes can mark a lesson complete or not done. Parents choose which athlete when there are siblings.
 - **Spending guide:** listings are tagged with a sport (or "Multi-sport") and have an optional website. Families filter by **type** and **sport**, and **search** by name or region. A sport filter also shows multi-sport listings. Listings are sorted Worth it, then Depends, then Skip.
 - **"Ask about a program":** parents send the advisor a program name, link and question (`guide_requests`). Each family sees only its own requests and their status (Waiting, Added to guide, Not adding). The advisor has a Requests inbox, and "Add to guide" pre-fills the listing form, then marks the request added.
+
+## Hosting note (2026-12-01)
+
+The Phase 5 deploy was **skipped by Netlify: "account credit usage exceeded"** on the free plan, after about 20 builds in one day. Phase 5 code is on `main`, and its migration has been run. The live site keeps running Phase 4 until credits are restored (by upgrading the plan or waiting for the monthly reset), then Deploys → Trigger deploy. To save credits, `netlify.toml` now skips builds when only docs or `*.md` files change, and fixes should be batched into fewer pushes.
