@@ -113,3 +113,15 @@ Live. Founder-tested on iPad as a test parent (sterling4taplin@gmail.com; the fo
 All migrations up to `20261201030000_multi_sport.sql` have been run.
 
 Athlete view tested (2026-12-01). The parent invited Maya as `sterling4taplin+maya@gmail.com` (a Gmail "+" alias, added to the Supabase team so the built-in email would deliver). The invite link, set-password and athlete Home all worked. On her profile Maya sees teams and trainers with no costs, a "Health" section with no budget, and no Edit links; she can edit and save only her Goals. This also completes the Phase 1 invite test.
+
+## Phase 3 decisions (founder, 2026-12-01)
+
+- **One plan per athlete per month.** Each homework assignment is tagged with one of the athlete's sports, or "General". Families can **filter the plan by sport**.
+- **Draft, then Publish.** Families only ever see published plans, and can only log homework against published assignments (enforced by the database). The advisor can unpublish a plan to hide it again.
+- **Notes:** `plans.notes` is the note to the family. Private advisor notes live in the advisor-only `plan_private_notes` table.
+- **Extras:**
+  - **Copy last month's plan** (copies focus areas, notes, assignments and private notes into a new draft)
+  - **Progress bars**: sessions done vs goal, plus minutes
+  - **Advisor homework overview** on Home, with athletes "Behind" pace listed first. "Behind" means sessions done is more than 25 points of the goal below the share of the month that has passed.
+- "This month" follows **US Pacific time** (`src/lib/months.ts`).
+- Families log a session's date (not in the future), minutes (1–600) and an optional note. Parents can delete any family session; athletes only their own. Deleting an assignment that has logged sessions asks the advisor to confirm first, because its sessions go with it.

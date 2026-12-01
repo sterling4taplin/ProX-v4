@@ -113,6 +113,22 @@ export function Tag({ tone, children }: { tone: "success" | "warning" | "muted";
   );
 }
 
+export function ProgressBar({ done, goal, label }: { done: number; goal: number; label: string }) {
+  const pct = goal > 0 ? Math.min(100, Math.round((done / goal) * 100)) : 0;
+  return (
+    <div
+      className="h-2 w-full overflow-hidden rounded-full bg-line"
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={goal}
+      aria-valuenow={done}
+      aria-label={label}
+    >
+      <div className={`h-full rounded-full ${goal > 0 && done >= goal ? "bg-success" : "bg-accent"}`} style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
 export function Notice({ tone, children }: { tone: "error" | "success" | "info"; children: ReactNode }) {
   const tones = {
     error: "border-danger/30 bg-danger/5 text-danger",

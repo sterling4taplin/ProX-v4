@@ -14,6 +14,7 @@ import {
 } from "@/lib/athletes";
 import { ButtonLink, Card, HeroPanel, Notice, Tag } from "@/components/ui";
 import { MyGoalsForm } from "./GoalsForm";
+import { currentMonth, monthLabel } from "@/lib/months";
 
 export default async function AthleteProfilePage({
   params,
@@ -86,6 +87,18 @@ export default async function AthleteProfilePage({
           </ButtonLink>
         </Card>
       ) : null}
+
+      <Card>
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xl">Monthly plan</h2>
+            <p className="text-sm text-muted">{monthLabel(currentMonth())}: focus areas and homework</p>
+          </div>
+        </div>
+        <ButtonLink href={`/athletes/${id}/plans/${currentMonth()}`} variant="secondary" className="mt-3">
+          {profile.role === "advisor" ? "Open plan" : isSelf ? "Open my plan" : "Open plan & log practice"}
+        </ButtonLink>
+      </Card>
 
       <Section title="Sports & basics" editHref={edit(1)}>
         {sports.length === 0 ? (

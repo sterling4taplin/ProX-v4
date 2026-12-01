@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { firstName, requireProfile, type Profile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { ButtonLink, Card, HeroPanel, Tag } from "@/components/ui";
+import { ButtonLink, Card, HeroPanel, ProgressBar, Tag } from "@/components/ui";
+import { loadMonthProgress } from "@/lib/plans";
+import { currentMonth, isBehind, monthElapsed, monthLabel } from "@/lib/months";
 import { ATHLETE_COLUMNS, isProfileComplete, sportName, type AthleteRow } from "@/lib/athletes";
 
 const ROLE_LABEL = { parent: "Parent", athlete: "Athlete", advisor: "Advisor" } as const;
@@ -26,10 +28,6 @@ export default async function HomePage() {
       {profile.role === "advisor" ? <AdvisorHome /> : null}
 
       <Card>
-        <h2 className="text-lg">This month&apos;s plan</h2>
-        <p className="mt-1 text-muted">Focus areas and homework arrive in phase 3.</p>
-      </Card>
-      <Card>
         <h2 className="text-lg">Game stats</h2>
         <p className="mt-1 text-muted">Log games and see season averages in phase 4.</p>
       </Card>
@@ -45,8 +43,11 @@ async function ParentHome({ profile }: { profile: Profile }) {
   ]);
   const athletes = (data ?? []) as AthleteRow[];
   const sportsFor = (id: string) => (sports ?? []).filter((s) => s.athlete_id === id);
+  const monthKey = currentMonth();
+  const progress = await loadMonthProgress(athletes.map((a) => a.id), monthKey);
 
   return (
+    <>
     <Card>
       <h2 className="text-lg">Your athletes</h2>
       {athletes.length > 0 ? (
@@ -71,14 +72,84 @@ async function ParentHome({ profile }: { profile: Profile }) {
         Manage family &amp; invites
       </ButtonLink>
     </Card>
+    <HomeworkCard
+      athletes={athletes.map((a) => ({ id: a.id, name: a.name }))}
+      progress={progress}
+      monthKey={monthKey}
+    />
+    </>
+  );
+}
+
+/** This month's homework progress per athlete (families only see published plans). */
+function HomeworkCard({
+  athletes,
+  progress,
+  monthKey,
+}: {
+  athletes: { id: string; name: string }[];
+  progress: Awaited<ReturnType<typeof loadMonthProgress>>;
+  monthKey: string;
+}) {
+  if (athletes.length === 0) return null;
+  return (
+    <Card>
+      <h2 className="text-lg">Homework · {monthLabel(monthKey)}</h2>
+      <ul className="mt-2 divide-y divide-line">
+        {athletes.map((a) => {
+          const p = progress.get(a.id);
+          return (
+            <li key={a.id}>
+              <Link href={`/athletes/${a.id}/plans/${monthKey}`} className="block min-h-tap py-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-medium">{a.name}</span>
+                  <span className="text-sm text-muted">
+                    {p ? `${p.done} of ${p.goal} sessions` : "No plan yet"}
+                  </span>
+                </div>
+                {p && p.goal > 0 ? (
+                  <div className="mt-2">
+                    <ProgressBar done={p.done} goal={p.goal} label={`${a.name} homework progress`} />
+                  </div>
+                ) : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
 
 async function AthleteHome({ profile }: { profile: Profile }) {
   const supabase = await createClient();
   const { data: me } = await supabase.from("athletes").select("id").eq("user_id", profile.id).maybeSingle();
+  const monthKey = currentMonth();
+  const progress = me ? (await loadMonthProgress([me.id], monthKey)).get(me.id) : undefined;
   return (
     <>
+      {me ? (
+        <Card>
+          <h2 className="text-lg">My homework · {monthLabel(monthKey)}</h2>
+          {progress ? (
+            <>
+              <p className="mt-1 text-muted">
+                {progress.done} of {progress.goal} sessions · {progress.minutes} minutes
+              </p>
+              {progress.goal > 0 ? (
+                <div className="mt-2">
+                  <ProgressBar done={progress.done} goal={progress.goal} label="My homework progress" />
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <p className="mt-1 text-muted">Your advisor hasn&apos;t published this month&apos;s plan yet.</p>
+          )}
+          <ButtonLink href={`/athletes/${me.id}/plans/${monthKey}`} className="mt-3">
+            {progress ? "Open my plan & log practice" : "Open my plan"}
+          </ButtonLink>
+        </Card>
+      ) : null}
       {me ? (
         <Card>
           <h2 className="text-lg">My profile</h2>
@@ -88,10 +159,6 @@ async function AthleteHome({ profile }: { profile: Profile }) {
           </ButtonLink>
         </Card>
       ) : null}
-      <Card>
-        <h2 className="text-lg">Your homework</h2>
-        <p className="mt-1 text-muted">Once your advisor sets your plan, you&apos;ll log practice sessions here.</p>
-      </Card>
     </>
   );
 }
@@ -122,6 +189,8 @@ async function AdvisorHome() {
           <p className="font-heading text-3xl">{athletes.length}</p>
         </Card>
       </div>
+
+      <HomeworkOverview athletes={athletes} />
 
       <h2 className="pt-2 text-xl">Families</h2>
       {familyList.length === 0 ? <p className="text-muted">No families yet.</p> : null}
@@ -167,5 +236,55 @@ async function AdvisorHome() {
         );
       })}
     </>
+  );
+}
+
+/** Advisor: who's behind on homework this month. */
+async function HomeworkOverview({ athletes }: { athletes: AthleteRow[] }) {
+  const monthKey = currentMonth();
+  const progress = await loadMonthProgress(athletes.map((a) => a.id), monthKey);
+  const elapsed = monthElapsed(monthKey);
+
+  const rows = athletes.map((a) => {
+    const p = progress.get(a.id);
+    const state = !p ? "none" : p.status !== "published" ? "draft" : isBehind(p.done, p.goal, elapsed) ? "behind" : "ok";
+    return { a, p, state };
+  });
+  const order = { behind: 0, none: 1, draft: 2, ok: 3 } as const;
+  rows.sort((x, y) => order[x.state as keyof typeof order] - order[y.state as keyof typeof order]);
+  if (rows.length === 0) return null;
+
+  return (
+    <Card>
+      <h2 className="text-lg">Homework · {monthLabel(monthKey)}</h2>
+      <p className="text-sm text-muted">&ldquo;Behind&rdquo; means well below the pace needed to hit the month&apos;s goal.</p>
+      <ul className="mt-2 divide-y divide-line">
+        {rows.map(({ a, p, state }) => (
+          <li key={a.id}>
+            <Link href={`/athletes/${a.id}/plans/${monthKey}`} className="block min-h-tap py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium">{a.name}</span>
+                <span className="flex items-center gap-2">
+                  {p && p.status === "published" ? (
+                    <span className="text-sm text-muted">
+                      {p.done}/{p.goal}
+                    </span>
+                  ) : null}
+                  {state === "behind" ? <Tag tone="warning">Behind</Tag> : null}
+                  {state === "none" ? <Tag tone="muted">No plan</Tag> : null}
+                  {state === "draft" ? <Tag tone="muted">Draft</Tag> : null}
+                  {state === "ok" ? <Tag tone="success">On track</Tag> : null}
+                </span>
+              </div>
+              {p && p.status === "published" && p.goal > 0 ? (
+                <div className="mt-2">
+                  <ProgressBar done={p.done} goal={p.goal} label={`${a.name} homework progress`} />
+                </div>
+              ) : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
