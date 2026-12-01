@@ -26,11 +26,6 @@ export default async function HomePage() {
       {profile.role === "parent" ? <ParentHome profile={profile} /> : null}
       {profile.role === "athlete" ? <AthleteHome profile={profile} /> : null}
       {profile.role === "advisor" ? <AdvisorHome /> : null}
-
-      <Card>
-        <h2 className="text-lg">Game stats</h2>
-        <p className="mt-1 text-muted">Log games and see season averages in phase 4.</p>
-      </Card>
     </div>
   );
 }
@@ -77,6 +72,7 @@ async function ParentHome({ profile }: { profile: Profile }) {
       progress={progress}
       monthKey={monthKey}
     />
+    <GamesCard athletes={athletes.map((a) => ({ id: a.id, name: a.name }))} canLog />
     </>
   );
 }
@@ -150,6 +146,7 @@ async function AthleteHome({ profile }: { profile: Profile }) {
           </ButtonLink>
         </Card>
       ) : null}
+      {me ? <GamesCard athletes={[{ id: me.id, name: "My" }]} canLog={false} /> : null}
       {me ? (
         <Card>
           <h2 className="text-lg">My profile</h2>
@@ -285,6 +282,55 @@ async function HomeworkOverview({ athletes }: { athletes: AthleteRow[] }) {
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+/** Latest game per athlete, with a link to stats (and "Log a game" for parents). */
+async function GamesCard({ athletes, canLog }: { athletes: { id: string; name: string }[]; canLog: boolean }) {
+  if (athletes.length === 0) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("games")
+    .select("athlete_id, date, opponent, result, team_score, opp_score, pts, sport_id")
+    .in("athlete_id", athletes.map((a) => a.id))
+    .order("date", { ascending: false });
+  const latest = new Map<string, NonNullable<typeof data>[number]>();
+  for (const g of data ?? []) if (!latest.has(g.athlete_id)) latest.set(g.athlete_id, g);
+  const counts = new Map<string, number>();
+  for (const g of data ?? []) counts.set(g.athlete_id, (counts.get(g.athlete_id) ?? 0) + 1);
+  const solo = athletes.length === 1 && !canLog;
+
+  return (
+    <Card>
+      <h2 className="text-lg">{solo ? "My game stats" : "Games"}</h2>
+      <ul className="mt-1 divide-y divide-line">
+        {athletes.map((a) => {
+          const g = latest.get(a.id);
+          return (
+            <li key={a.id} className="py-2">
+              <Link href={`/athletes/${a.id}/games`} className="block min-h-tap">
+                {solo ? null : <p className="font-medium">{a.name}</p>}
+                <p className="text-sm text-muted">
+                  {g
+                    ? `Last: vs ${g.opponent}${g.result ? ` (${g.result}${g.team_score !== null && g.opp_score !== null ? ` ${g.team_score}–${g.opp_score}` : ""})` : ""} · ${counts.get(a.id)} game${counts.get(a.id) === 1 ? "" : "s"} logged`
+                    : "No games logged yet"}
+                </p>
+              </Link>
+              {canLog ? (
+                <ButtonLink href={`/athletes/${a.id}/games/new`} variant="secondary" className="mt-1">
+                  + Log a game{athletes.length > 1 ? ` for ${a.name}` : ""}
+                </ButtonLink>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      {solo ? (
+        <ButtonLink href={`/athletes/${athletes[0].id}/games`} variant="secondary" className="mt-2">
+          See my stats
+        </ButtonLink>
+      ) : null}
     </Card>
   );
 }

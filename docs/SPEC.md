@@ -133,3 +133,15 @@ Live and founder-tested on iPad in all three roles. Migration `20261201040000_ph
 - **Advisor:** wrote Maya's December plan (2 focus areas, 3 assignments tagged Basketball, Soccer and General, a family note and a private note), saved a draft, published it, and edited it while published (changed a sport tag). The Home homework overview shows Maya "2/24 · On track" and the athletes without a plan as "No plan".
 - **Parent:** sees the plan without the private notes or an Edit button, logged a session, and the sport filter chips work.
 - **Athlete:** sees homework progress on Home and logged a session. She can delete her own session but not the parent's.
+
+## Phase 4 decisions (founder, 2026-12-01)
+
+- **Basketball** gets the full box score from the brief. **Other sports** get a simple game log: date, opponent, result (W/L/T), team, and the optional extras. Sport-specific stats for other sports can come later.
+- **Only parents log and edit games.** Athletes and the advisor view them.
+- **Averages are grouped by school year (Aug–Jul) and by team.** Each game is tagged with one of the athlete's sports and, optionally, one of their teams. Basketball also shows the last 5 games once more than 5 have been played.
+- **Every extra is optional** (final score, minutes played, starter/bench, note), and they sit under "More details". If the result is left blank but both scores are entered, the app works out W/L/T.
+- Basketball points fill in automatically from the shots (2×FGM + 3PM + FTM) if left blank. Made can't exceed attempted, and 3-pointers count inside field goals.
+- **Season averages and shooting percentages are never stored.** They're calculated in `src/lib/games.ts`, and percentages use season totals (made ÷ attempted), not an average of each game's percentage.
+- Technical: `games` gained `sport_id`, `team_id`, `team_score`, `opp_score`, `minutes_played`, `started`, `note` and `updated_at`; `result` now also allows `T`. A trigger stops a game being tagged with another athlete's sport or team.
+
+App-store question (2026-12-01): ProX stays a web app (home-screen install) until Phase 6. Wrapping it as an App Store app later reuses this code. Check Apple's in-app payment rules for the subscription before doing that.

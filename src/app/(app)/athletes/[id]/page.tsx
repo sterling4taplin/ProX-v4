@@ -100,6 +100,17 @@ export default async function AthleteProfilePage({
         </ButtonLink>
       </Card>
 
+      <Card>
+        <h2 className="text-xl">Game stats</h2>
+        <p className="text-sm text-muted">Season averages and every game logged</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <ButtonLink href={`/athletes/${id}/games`} variant="secondary" className={isParent ? "" : "col-span-2"}>
+            {isSelf ? "See my stats" : "See stats"}
+          </ButtonLink>
+          {isParent ? <ButtonLink href={`/athletes/${id}/games/new`}>+ Log a game</ButtonLink> : null}
+        </div>
+      </Card>
+
       <Section title="Sports & basics" editHref={edit(1)}>
         {sports.length === 0 ? (
           <p className="py-2 text-muted">No sports added yet.</p>
