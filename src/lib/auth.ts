@@ -13,27 +13,41 @@ export type Profile = {
   email: string | null;
 };
 
-/** The signed-in user's profile, or null if signed out. Cached per request. */
-export const getProfile = cache(async (): Promise<Profile | null> => {
+type ProfileResult = { signedIn: false } | { signedIn: true; profile: Profile | null };
+
+/** Who is signed in, and their profile if we can load it. Cached per request. */
+const loadProfile = cache(async (): Promise<ProfileResult> => {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
-  if (!userId) return null;
+  if (!userId) return { signedIn: false };
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .select("id, role, family_id, full_name, email")
     .eq("id", userId)
     .maybeSingle();
+  if (error) console.error("Could not load profile:", error.message);
 
-  return (data as Profile | null) ?? null;
+  return { signedIn: true, profile: (data as Profile | null) ?? null };
 });
 
-/** Use at the top of any signed-in page. Sends signed-out people to sign in. */
+/** The signed-in user's profile, or null if signed out or not loadable. */
+export async function getProfile(): Promise<Profile | null> {
+  const result = await loadProfile();
+  return result.signedIn ? result.profile : null;
+}
+
+/**
+ * Use at the top of any signed-in page. Signed-out people go to sign in.
+ * Signed in but no profile (a setup problem) goes to a help page; sending
+ * them to sign in would bounce straight back here in a loop.
+ */
 export async function requireProfile(): Promise<Profile> {
-  const profile = await getProfile();
-  if (!profile) redirect("/sign-in");
-  return profile;
+  const result = await loadProfile();
+  if (!result.signedIn) redirect("/sign-in");
+  if (!result.profile) redirect("/account-problem");
+  return result.profile;
 }
 
 export function firstName(profile: Profile) {
