@@ -29,12 +29,25 @@ export async function addAthlete(_prev: FormState, fd: FormData): Promise<FormSt
   }
 
   const supabase = await createClient();
-  const { data: created, error } = await supabase
+  const { error } = await supabase
     .from("athletes")
-    .insert({ family_id: parent.family_id, name, birth_year: birthYear })
+    .insert({ family_id: parent.family_id, name, birth_year: birthYear });
+  if (error) return { error: "We couldn't add that athlete. Please try again." };
+
+  // Look the new athlete up separately: asking for it back in the same insert
+  // is refused by the security rules (they can't see the row until it's saved).
+  const { data: created } = await supabase
+    .from("athletes")
     .select("id")
-    .single();
-  if (error || !created) return { error: "We couldn't add that athlete. Please try again." };
+    .eq("family_id", parent.family_id)
+    .eq("name", name)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!created) {
+    revalidatePath("/family");
+    return { success: `${name} was added.` };
+  }
 
   revalidatePath("/family");
   revalidatePath("/home");
