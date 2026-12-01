@@ -103,3 +103,14 @@ Done and tested by the founder on iPad: parent sign-up, email confirmation, sign
 Still to do:
 - **Athlete invite test, plus a fresh test parent account.** Needs a second email on the Supabase team (built-in email only delivers to team members) and the Netlify project made public. Open the invite on a different device.
 - **Before launch:** set up custom SMTP, then the ProX email templates (`supabase/email-templates.md`). Make the Netlify project public. Rotate the Supabase secret key (part of it appeared in a photo). Have a lawyer review the COPPA position.
+
+## Phase 2 status (2026-12-01)
+
+Live. Founder-tested on iPad as a test parent (sterling4taplin@gmail.com; the founder's advisor account is taplin4@outlook.com):
+- the 4-step intake with two sports (Basketball primary, Soccer), sport-tagged teams with costs, a trainer, goals, and "Skip for now"
+- editing the budget afterwards
+- the advisor list, read-only profile and money visibility
+
+All migrations up to `20261201030000_multi_sport.sql` have been run.
+
+Still to test: the athlete's own view (no money visible, Goals editable). This needs the athlete invite, so the Netlify project must be public and the athlete's email must be on the Supabase team until custom SMTP is set up.
