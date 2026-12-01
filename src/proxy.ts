@@ -35,6 +35,10 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
 
+  // Only redirect page loads. Form submissions (POST) must reach their page,
+  // or the form breaks (e.g. tapping "Sign in" when already signed in).
+  if (request.method !== "GET" && request.method !== "HEAD") return response;
+
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"));
 
