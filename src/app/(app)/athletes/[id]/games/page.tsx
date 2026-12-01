@@ -165,7 +165,7 @@ function BasketballTables({ rows }: { rows: { label: string; games: Game[] }[] }
       </div>
 
       <Card className="overflow-x-auto p-0">
-        <table className="w-full min-w-[520px] text-sm">
+        <table className="w-full min-w-[560px] whitespace-nowrap text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs text-muted">
               <th className="p-3 font-semibold">Averages</th>
@@ -204,7 +204,7 @@ function BasketballTables({ rows }: { rows: { label: string; games: Game[] }[] }
 function SimpleTable({ rows }: { rows: { label: string; games: Game[] }[] }) {
   return (
     <Card className="p-0">
-      <table className="w-full text-sm">
+      <table className="w-full whitespace-nowrap text-sm">
         <thead>
           <tr className="border-b border-line text-left text-xs text-muted">
             <th className="p-3 font-semibold">Summary</th>
