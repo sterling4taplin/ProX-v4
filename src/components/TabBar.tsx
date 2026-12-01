@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -38,13 +38,23 @@ export function TabBar() {
                   active ? "text-accent" : "text-muted"
                 }`}
               >
-                {tab.icon}
-                {tab.label}
+                <TabContent icon={tab.icon} label={tab.label} />
               </Link>
             </li>
           );
         })}
       </ul>
     </nav>
+  );
+}
+
+/** Turns blue the moment it's tapped, before the page has finished loading. */
+function TabContent({ icon, label }: { icon: ReactNode; label: string }) {
+  const { pending } = useLinkStatus();
+  return (
+    <span className={`flex flex-col items-center gap-0.5 ${pending ? "text-accent" : ""}`}>
+      {icon}
+      {label}
+    </span>
   );
 }

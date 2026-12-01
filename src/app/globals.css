@@ -50,3 +50,21 @@ select,
 textarea {
   font-size: 16px;
 }
+
+/* Instant feedback when tapping anything (iPad/iPhone don't show hover). */
+a,
+button,
+summary,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: opacity 80ms ease, transform 80ms ease;
+}
+a:active,
+button:active,
+summary:active {
+  opacity: 0.6;
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
