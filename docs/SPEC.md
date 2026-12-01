@@ -82,9 +82,8 @@ Technical choices made during Phase 1 (small, reversible):
 
 Live at https://prox-v4.netlify.app (Netlify project `prox-v4`, Supabase project `prox`, US West).
 
-Done and tested by the founder on iPad: parent sign-up, email confirmation, sign-in and sign-out, Home with role label and tab bar, placeholder tabs, adding athletes (the under-13 rule shows correctly). Both migrations have been run.
+Done and tested by the founder on iPad: parent sign-up, email confirmation, sign-in and sign-out, Home with role label and tab bar, placeholder tabs, adding athletes (the under-13 rule shows correctly), and the advisor role. The founder's own account is now the advisor; their test family (Test Kid, Test teen) remains. Both migrations have been run.
 
 Still to do:
-- **Athlete invite test.** Needs a second email on the Supabase team (built-in email only delivers to team members) and the Netlify project made public. Open the invite on a different device.
-- **Make the advisor account** with `supabase/snippets/make_me_advisor.sql`. Use a different email from the test parent.
+- **Athlete invite test, plus a fresh test parent account.** Needs a second email on the Supabase team (built-in email only delivers to team members) and the Netlify project made public. Open the invite on a different device.
 - **Before launch:** set up custom SMTP, then the ProX email templates (`supabase/email-templates.md`). Make the Netlify project public. Rotate the Supabase secret key (part of it appeared in a photo). Have a lawyer review the COPPA position.
