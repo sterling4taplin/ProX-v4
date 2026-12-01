@@ -1,7 +1,9 @@
 # Supabase email templates for ProX
 
-ProX needs its email links to point at `/auth/confirm` on your site, so they
-work even when someone opens the email on a different device.
+**Optional, and not needed yet.** ProX works with Supabase's standard emails.
+Supabase only lets you edit templates once custom SMTP (your own email sender)
+is set up. Do that before real families join, then paste these in. They make
+links work even when someone opens the email on a different device.
 
 Where to change them: Supabase Dashboard → **Authentication** → **Emails**
 (you may see it as **Email Templates**). For each template below, replace

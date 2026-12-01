@@ -13,7 +13,7 @@ function LinkProblem() {
   if (params.get("error") !== "link") return null;
   return (
     <div className="mb-4">
-      <Notice tone="error">That link didn&apos;t work — it may have expired or already been used. Sign in, or reset your password.</Notice>
+      <Notice tone="error">That link didn&apos;t finish signing you in. If you just confirmed your email, it&apos;s confirmed: sign in below. Otherwise the link may have expired, so try again or reset your password.</Notice>
     </div>
   );
 }

@@ -89,7 +89,7 @@ export async function inviteAthlete(_prev: FormState, fd: FormData): Promise<For
   const site = await getSiteUrl();
   const admin = createAdminClient();
   const { error: sendError } = await admin.auth.admin.inviteUserByEmail(email, {
-    redirectTo: `${site}/auth/confirm?next=/set-password`,
+    redirectTo: `${site}/auth/accept-invite`,
     data: { full_name: athlete.name },
   });
 
