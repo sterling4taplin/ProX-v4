@@ -1,6 +1,9 @@
 import { Wordmark } from "@/components/ui";
+import { preloadIntroLogo } from "@/lib/introLogo";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
+  // Download the intro logo while the person signs in, so it plays right away.
+  preloadIntroLogo();
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="bg-hero px-5 pb-10 pt-[calc(env(safe-area-inset-top)+2.5rem)] text-white">

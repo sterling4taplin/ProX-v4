@@ -68,3 +68,58 @@ summary:active {
 button:active:not(:disabled) {
   transform: scale(0.98);
 }
+
+/* ── ProX opening animation (src/components/ProXIntro.tsx) ──────────────
+   Colours, sizes and timing come from the ProX Intro Developer Handoff.
+   Plain global classes: this app's Turbopack CSS rule turns CSS Modules
+   into global CSS, so module class names would not exist. */
+.prox-intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse, #12395a, #06080c 65%);
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+.prox-intro-logo {
+  display: block;
+  width: clamp(155px, 26vw, 280px);
+  max-width: none;
+  height: auto;
+  margin: auto;
+  filter: drop-shadow(0 0 20px #008cff66);
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.65);
+}
+.prox-intro-tagline {
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin: 25px 0 0;
+  font-family: system-ui, sans-serif;
+}
+/* Until the browser decides whether to play, the app stays hidden behind
+   the dark cover, so the dashboard never flashes before the intro. */
+.prox-intro-gate[data-phase="checking"] {
+  visibility: hidden;
+}
+/* Set before first paint by a tiny inline script when the intro already
+   played in this tab (or motion is reduced): show the app immediately. */
+.prox-intro-gate[data-phase="checking"][data-intro-skip] {
+  visibility: visible;
+}
+.prox-intro-gate[data-intro-skip] ~ .prox-intro-cover {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .prox-intro-gate[data-phase] {
+    visibility: visible;
+  }
+  .prox-intro-splash {
+    display: none;
+  }
+}
