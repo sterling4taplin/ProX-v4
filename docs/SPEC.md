@@ -126,6 +126,14 @@ Multi-sport decisions (founder, 2026-12-01):
 - An athlete can play **several sports**, each with one position. The parent marks one as **primary**, and the app leads with it. Teams are tagged with a sport, and trainers with a sport or "All sports".
 - Technical: there is a new `athlete_sports` table with one primary per athlete and no duplicate sports. `athletes.position` was removed after its value was copied over as Basketball (primary). Teams and trainers have `sport_id`, and a trigger stops them being tagged with another athlete's sport. "Profile complete" now means a primary sport with a position, plus height, grad year, school and goals.
 
+Opening animation (founder, 2026-12-02):
+
+- **ProX opening animation** from the founder's "ProX Intro Developer Handoff": after sign-in, the official metallic X appears, holds, zooms toward the viewer and fades into the app (about 1.8 seconds; timing, easing and colours unchanged from the handoff). Code: `src/components/ProXIntro.tsx` and `ProXIntro.module.css`, wrapped around the signed-in layout.
+- Plays **once per account per browser tab**, using sessionStorage key `prox:intro:v1:<userId>` (no tokens stored). Refreshing and moving between pages don't replay it. **Sign out clears the key**, so it plays again on the next sign-in.
+- Skipped when the device asks for **reduced motion**. **Fails open:** if the logo can't load within 1.5 seconds, or the browser can't animate, the app opens straight away.
+- Technical: a tiny inline script marks the page before first paint when the intro already played, so a refresh shows the app immediately instead of waiting for JavaScript.
+- **Header logo** is now the official full PROX logo (`public/brand/prox-logo.png`, 145px wide). Both logo PNGs are the handoff files, byte for byte. The sign-in screens still use the existing `Wordmark`.
+
 ## Phase 1 status (2026-12-01)
 
 Live at https://prox-v4.netlify.app (Netlify project `prox-v4`, Supabase project `prox`, US West).

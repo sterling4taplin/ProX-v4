@@ -1,0 +1,58 @@
+/* ProX opening animation. Colours, sizes and timing come from the
+   ProX Intro Developer Handoff (original HTML prototype). */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse, #12395a, #06080c 65%);
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.logo {
+  display: block;
+  width: clamp(155px, 26vw, 280px);
+  height: auto;
+  margin: auto;
+  filter: drop-shadow(0 0 20px #008cff66);
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.65);
+}
+
+.tagline {
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin: 25px 0 0;
+  font-family: system-ui, sans-serif;
+}
+
+/* Before the browser decides whether to play, the app stays hidden behind
+   the dark cover, so the dashboard never flashes before the intro. */
+.gate[data-phase="checking"] {
+  visibility: hidden;
+}
+
+/* A tiny inline script sets data-intro-skip before the first paint when the
+   intro already played in this tab (or motion is reduced). Then the app shows
+   straight away on refresh, with no waiting for JavaScript. */
+.gate[data-phase="checking"][data-intro-skip] {
+  visibility: visible;
+}
+.gate[data-intro-skip] ~ .cover {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate[data-phase] {
+    visibility: visible;
+  }
+  .splash {
+    display: none;
+  }
+}
