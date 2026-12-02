@@ -50,6 +50,37 @@ Ask me any questions before you start.
 
 ---
 
+## Post-pilot roadmap
+
+These come **after the pilot**, which starts once Phases 1–6 are live and the first real families are using ProX. As with the main plan, they're built one phase at a time.
+
+### Phase 7: Schedule import + game-day stat reminders (added 2026-12-02)
+
+**Schedule import**
+- A parent imports a team's schedule from a **photo or screenshot**, a **PDF**, or a **link** (team website or calendar link).
+- ProX reads it (Claude, server-side) and pulls out each game: date, time, opponent, location, and home or away.
+- **The parent reviews and confirms before anything is saved.** They can edit, add or remove games on a review screen. Nothing is imported automatically.
+- Each schedule belongs to one of the athlete's teams, and therefore one sport.
+- After a scheduled game, **"Log this game"** opens the Phase 4 game form with the date, opponent and team already filled in.
+
+**Game-day stat reminders**
+- On game day, after the game should have ended, the parent gets a reminder to log stats, linking straight to the pre-filled game form.
+- Reminders stop once that game is logged. Parents can turn them off.
+
+**To decide when we start Phase 7**
+- Which schedule sources matter most: photos, PDFs, and which apps or sites families actually use for links.
+- The reminder channel and timing. Email needs custom SMTP (already a pre-launch item). Phone notifications need ProX installed to the home screen (iPhone/iPad iOS 16.4+) or a native app.
+- What happens to uploaded photos and PDFs. My recommendation is to delete them after the games are confirmed, since schedules often list other children's names.
+
+**Likely technical needs**
+- a schedule (events) table with Row Level Security
+- temporary file storage for uploads
+- the Claude API key (`ANTHROPIC_API_KEY`, already listed in `.env.example`)
+- a scheduled job to send reminders
+- a database migration
+
+---
+
 ## Decisions log
 
 Founder decisions (asked before Phase 1):
