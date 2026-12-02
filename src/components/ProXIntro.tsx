@@ -15,10 +15,6 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { preload } from "react-dom";
-import styles from "./ProXIntro.module.css";
-
-const LOGO_SRC = "/brand/prox-x.png";
 
 /** Session key. Holds only the account id, never a token. */
 export const introKey = (userId: string) => `prox:intro:v1:${userId}`;
@@ -32,10 +28,14 @@ export function clearIntro(userId: string) {
   }
 }
 
+/** Image attributes for the X, from `introLogoProps()` in `src/lib/introLogo.ts`. */
+type LogoProps = { src: string; srcSet?: string; sizes?: string; width?: number | `${number}`; height?: number | `${number}` };
+
 type Props = {
   children: ReactNode;
   /** The signed-in account's id, from the server-side profile check. */
   userId: string;
+  logo: LogoProps;
 };
 
 /** Mount once, inside the signed-in app layout only (never on sign-in pages). */
@@ -45,9 +45,7 @@ export default function ProXIntro(props: Props) {
 
 type Phase = "checking" | "playing" | "done";
 
-function IntroSession({ children, userId }: Props) {
-  preload(LOGO_SRC, { as: "image", fetchPriority: "high" });
-
+function IntroSession({ children, userId, logo: logoImg }: Props) {
   const [phase, setPhase] = useState<Phase>("checking");
   const overlay = useRef<HTMLDivElement>(null);
   const logo = useRef<HTMLImageElement>(null);
@@ -147,26 +145,37 @@ function IntroSession({ children, userId }: Props) {
 
   return (
     <>
-      <div className={styles.gate} data-phase={phase} inert={phase === "playing"} suppressHydrationWarning>
+      <div className="prox-intro-gate" data-phase={phase} inert={phase === "playing"} suppressHydrationWarning>
         {phase === "checking" ? <script dangerouslySetInnerHTML={{ __html: skipScript }} /> : null}
         {children}
       </div>
       {phase === "checking" ? (
         <>
-          <div className={`${styles.splash} ${styles.cover}`} aria-hidden="true" />
+          <div className="prox-intro-splash prox-intro-cover" aria-hidden="true" />
           <noscript
             dangerouslySetInnerHTML={{
-              __html: `<style>.${styles.gate}{visibility:visible!important}.${styles.cover}{display:none!important}</style>`,
+              __html: "<style>.prox-intro-gate{visibility:visible!important}.prox-intro-cover{display:none!important}</style>",
             }}
           />
         </>
       ) : null}
       {phase === "playing" ? (
-        <div ref={overlay} className={styles.splash} role="presentation" aria-hidden="true">
-          {/* Plain img keeps the official artwork exactly as supplied. */}
+        <div ref={overlay} className="prox-intro-splash" role="presentation" aria-hidden="true">
+          {/* Official artwork, resized for the screen by Next's image optimiser. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img ref={logo} src={LOGO_SRC} alt="" className={styles.logo} loading="eager" decoding="async" />
-          <p className={styles.tagline}>THE YOUTH SPORTS ADVISOR</p>
+          <img
+            ref={logo}
+            src={logoImg.src}
+            srcSet={logoImg.srcSet}
+            sizes={logoImg.sizes}
+            width={logoImg.width}
+            height={logoImg.height}
+            alt=""
+            className="prox-intro-logo"
+            loading="eager"
+            fetchPriority="high"
+          />
+          <p className="prox-intro-tagline">THE YOUTH SPORTS ADVISOR</p>
         </div>
       ) : null}
     </>

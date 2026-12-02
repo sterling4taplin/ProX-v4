@@ -4,12 +4,14 @@ import { requireProfile } from "@/lib/auth";
 import { TabBar } from "@/components/TabBar";
 import ProXIntro from "@/components/ProXIntro";
 import { SignOutButton } from "@/components/SignOutButton";
+import { introLogoProps, preloadIntroLogo } from "@/lib/introLogo";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const profile = await requireProfile();
+  preloadIntroLogo();
 
   return (
-    <ProXIntro userId={profile.id}>
+    <ProXIntro userId={profile.id} logo={introLogoProps()}>
       <div className="min-h-dvh">
         <header
           className="sticky top-0 z-10 bg-hero"
